@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة العمر الدقيقة بالثواني</title>
+    <style>
+        /* --- تصميم الواجهة CSS --- */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            text-align: center;
+            width: 90%;
+            max-width: 500px;
+            border: 1px rgba(255, 255, 255, 0.2) solid;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        input[type="datetime-local"] {
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            width: 80%;
+            font-size: 16px;
+            text-align: center;
+            outline: none;
+        }
+
+        .results {
+            margin-top: 25px;
+            display: none; /* مخفي حتى يتم إدخال التاريخ */
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.15);
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .result-card span {
+            font-weight: bold;
+            color: #00ffcc;
+            font-family: monospace;
+            font-size: 22px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>⏱️ حاسبة العمر الحيّة</h1>
+        
+        <div class="input-group">
+            <label for="birthdate">اختر تاريخ ووقت ميلادك:</label>
+            <input type="datetime-local" id="birthdate" onchange="startCalculating()">
+        </div>
+
+        <div class="results" id="resultsBox">
+            <div class="result-card">
+                <span>الساعات الإجمالية:</span>
+                <span id="hours">0</span>
+            </div>
+            <div class="result-card">
+                <span>الدقائق الإجمالية:</span>
+                <span id="minutes">0</span>
+            </div>
+            <div class="result-card">
+                <span>الثواني الإجمالية:</span>
+                <span id="seconds">0</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let timerInterval;
+
+        function startCalculating() {
+            // مسح أي مؤقت سابق إذا قام المستخدم بتغيير التاريخ
+            clearInterval(timerInterval);
+
+            const birthDateInput = document.getElementById('birthdate').value;
+            if (!birthDateInput) return;
+
+            const birthDate = new Date(birthDateInput);
+            const resultsBox = document.getElementById('resultsBox');
+            
+            // إظهار صندوق النتائج
+            resultsBox.style.display = 'block';
+
+            // تحديث العداد كل ثانية واحدة (1000 مللي ثانية)
+            timerInterval = setInterval(() => {
+                const now = new Date();
+                
+                // حساب الفارق بالمللي ثانية
+                const differenceInMs = now - birthDate;
+
+                if (differenceInMs < 0) {
+                    alert("يبدو أنك اخترت تاريخاً في المستقبل!");
+                    clearInterval(timerInterval);
+                    resultsBox.style.style.display = 'none';
+                    return;
+                }
+
+                // العمليات الحسابية لتحويل الملّي ثانية
+                const totalSeconds = Math.floor(differenceInMs / 1000);
+                const totalMinutes = Math.floor(totalSeconds / 60);
+                const totalHours = Math.floor(totalSeconds / 3600);
+
+                // عرض النتائج في الصفحة مع تنسيق الأرقام بفواصل لمظهر احترافي
+                document.getElementById('hours').innerText = totalHours.toLocaleString();
+                document.getElementById('minutes').innerText = totalMinutes.toLocaleString();
+                document.getElementById('seconds').innerText = totalSeconds.toLocaleString();
+
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
