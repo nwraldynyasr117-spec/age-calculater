@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>حرب الأعلام: ساحة البقاء للأقوى | Flag Royale</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo for professional Arabic typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow: hidden;
+            background-color: #0f172a;
+        }
+        /* Custom scrollbar for flag list */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #3b82f6;
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #60a5fa;
+        }
+        /* Grid background for game canvas simulation feeling */
+        #gameCanvas {
+            cursor: crosshair;
+            display: block;
+        }
+        /* Pulse Animation */
+        @keyframes pulse-glow {
+            0%, 100% { transform: scale(1); opacity: 0.6; }
+            50% { transform: scale(1.05); opacity: 0.9; }
+        }
+        .pulse-element {
+            animation: pulse-glow 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="w-screen h-screen relative flex items-center justify-center text-white select-none">
+
+    
+    <!-- ================= SCREEN 1: FLAG SELECTION SCREEN ================= -->
+    <div id="selection-screen" class="absolute inset-0 z-50 flex flex-col items-center justify-center p-4 bg-slate-950/95 overflow-y-auto custom-scrollbar">
+        <div class="max-w-4xl w-full bg-slate-900/80 border border-slate-800 rounded-3xl p-6 md:p-8 backdrop-blur-xl shadow-2xl flex flex-col my-auto">
+            <!-- Header Section -->
+            <div class="text-center mb-6">
+                <span class="px-3 py-1 bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded-full text-xs font-semibold tracking-wider uppercase mb-3 inline-block">لعبة حرب الأعلام الملكية</span>
+                <h1 class="text-3xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-500 mb-2">حرب الأعلام: صراع السيادة</h1>
+                <p class="text-slate-400 text-sm md:text-base">اختر علم دولتك المفضلة وقدها للسيطرة المطلقة على الساحة ضد جميع أعلام دول العالم الأخرى!</p>
+            </div>
+
+            <!-- Search & Filter Controls -->
+            <div class="flex flex-col md:flex-row gap-4 mb-6">
+                <div class="relative flex-1">
+                    <i class="fa-solid fa-magnifying-glass absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input type="text" id="search-input" placeholder="ابحث عن دولتك المفضلة..." class="w-full bg-slate-950 border border-slate-800 text-white rounded-xl py-3 pr-11 pl-4 focus:outline-none focus:border-blue-500 transition-all text-sm">
+                </div>
+                <div class="flex gap-2" id="region-filters">
+                    <button data-region="all" class="filter-btn active px-4 py-2 rounded-xl text-xs font-bold transition-all bg-blue-600 text-white shadow-lg shadow-blue-500/20">الكل</button>
+                    <button data-region="arab" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold transition-all bg-slate-800 text-slate-300 hover:bg-slate-700">الدول العربية</button>
+                    <button data-region="world" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold transition-all bg-slate-800 text-slate-300 hover:bg-slate-700">باقي العالم</button>
+                </div>
+            </div>
+
+            <!-- Flag Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 max-h-[350px] overflow-y-auto p-2 custom-scrollbar border border-slate-800/50 bg-slate-950/40 rounded-2xl" id="flags-grid">
+                <!-- Dynamically Populated Flags -->
+            </div>
+
+            <!-- Start Button & Selected Flag Preview -->
+            <div class="mt-6 flex flex-col md:flex-row items-center justify-between gap-4 border-t border-slate-800/80 pt-5">
+                <div class="flex items-center gap-4 bg-slate-950/60 py-3 px-5 rounded-2xl border border-slate-800/60 w-full md:w-auto">
+                    <span class="text-slate-400 text-sm">البطل المختار:</span>
+                    <div class="flex items-center gap-2">
+                        <span id="preview-emoji" class="text-4xl">🇪🇬</span>
+                        <span id="preview-name" class="font-bold text-lg text-blue-400">مصر</span>
+                    </div>
+                </div>
+                <button id="start-btn" class="w-full md:w-auto bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white text-lg font-bold px-10 py-4 rounded-2xl transition-all shadow-xl shadow-indigo-500/25 flex items-center justify-center gap-3 transform hover:-translate-y-0.5 active:translate-y-0">
+                    <span>دخول المعركة</span>
+                    <i class="fa-solid fa-gamepad"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= SCREEN 2: GAMEPLAY OVERLAYS ================= -->
+    <div id="game-ui" class="absolute inset-0 z-40 pointer-events-none hidden flex flex-col justify-between p-4">
+        <!-- Top HUD (Player Info & Leaderboard) -->
+        <div class="flex justify-between items-start w-full">
+            <!-- Left Side: Player Health and Stats -->
+            <div class="flex flex-col gap-2 bg-slate-900/80 border border-slate-800/80 backdrop-blur-md p-4 rounded-2xl pointer-events-auto min-w-[200px] shadow-lg">
+                <div class="flex items-center justify-between mb-1">
+                    <span id="player-hud-flag" class="text-2xl">🇪🇬</span>
+                    <span id="player-hud-name" class="font-bold text-sm text-slate-200">مصر</span>
+                </div>
+                <!-- Health Bar -->
+                <div class="w-full bg-slate-950 h-3 rounded-full overflow-hidden border border-slate-800/40">
+                    <div id="player-hp-bar" class="bg-gradient-to-r from-red-500 to-emerald-500 h-full w-full transition-all duration-150"></div>
+                </div>
+                <!-- Level / Power Info -->
+                <div class="flex justify-between text-xs text-slate-400 mt-1">
+                    <span>الحجم: <strong id="player-hud-size" class="text-emerald-400">1.0x</strong></span>
+                    <span>النقاط: <strong id="player-hud-score" class="text-blue-400">0</strong></span>
+                </div>
+                <!-- Weapon Upgrade Level indicator -->
+                <div class="flex items-center gap-1 mt-1 text-[10px] text-slate-400">
+                    <span>السلاح:</span>
+                    <span id="hud-weapon-type" class="text-purple-400 font-bold">عادي</span>
+                    <span id="hud-shield" class="hidden text-amber-400 ml-auto font-bold"><i class="fa-solid fa-shield-halved"></i> درع نشط</span>
+                </div>
+            </div>
+
+            <!-- Right Side: Leaderboard -->
+            <div class="flex flex-col bg-slate-900/80 border border-slate-800/80 backdrop-blur-md p-4 rounded-2xl pointer-events-auto w-[240px] max-h-[220px] overflow-hidden shadow-lg">
+                <div class="flex items-center gap-2 border-b border-slate-800/60 pb-2 mb-2">
+                    <i class="fa-solid fa-trophy text-yellow-500 text-sm"></i>
+                    <h3 class="font-bold text-xs text-slate-300 tracking-wide">جدول صدارة الأعلام (الـ 5 الأوائل)</h3>
+                </div>
+                <div id="leaderboard-list" class="flex flex-col gap-2 text-xs overflow-y-auto">
+                    <!-- Dynamic Top 5 -->
+                </div>
+                <div class="border-t border-slate-800/60 mt-2 pt-2 text-[10px] text-slate-400 flex justify-between">
+                    <span>الأعلام الباقية: <strong id="remaining-flags" class="text-blue-400">0</strong></span>
+                    <span>مرتبتك: <strong id="player-rank" class="text-yellow-400">0</strong></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Touch Controls (Mobile Joystick & Shoot Button) -->
+        <div class="flex justify-between items-end w-full pb-4">
+            <!-- Virtual Joystick Container (Left Side on mobile) -->
+            <div id="joystick-zone" class="w-32 h-32 relative bg-slate-900/30 border border-slate-800/50 rounded-full flex items-center justify-center pointer-events-auto md:opacity-50 opacity-100 transition-opacity">
+                <div id="joystick-ring" class="absolute w-28 h-28 rounded-full border-2 border-slate-700/40 pointer-events-none"></div>
+                <div id="joystick-knob" class="w-12 h-12 bg-gradient-to-br from-blue-400 to-indigo-600 rounded-full shadow-lg border border-white/20 pointer-events-none absolute transition-all duration-75"></div>
+            </div>
+
+            <!-- Active Power-ups and Mobile Shoot Button -->
+            <div class="flex flex-col items-end gap-3 pointer-events-auto">
+                <!-- Power-up Status Indicators -->
+                <div id="active-buffs" class="flex gap-2 mb-2">
+                    <!-- Dynamic icons representing powerups like Shield 🛡️, Triple Shot 🔫, Speed Boost ⚡ -->
+                </div>
+                
+                <!-- Large Mobile Shoot Button -->
+                <button id="mobile-shoot-btn" class="w-20 h-20 bg-gradient-to-tr from-rose-500 to-red-600 rounded-full shadow-2xl flex items-center justify-center border-4 border-slate-950/50 active:scale-90 transition-transform md:hidden">
+                    <i class="fa-solid fa-crosshairs text-3xl text-white"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Controls Hint (Desktop Overlay) -->
+        <div class="absolute bottom-4 left-1/2 -translate-x-1/2 bg-slate-900/80 border border-slate-800/80 py-2 px-5 rounded-full pointer-events-auto hidden md:flex items-center gap-6 text-xs text-slate-400">
+            <span><i class="fa-solid fa-arrows-to-eye text-blue-400 mr-1"></i> حرك الماوس للتوجيه والحركة</span>
+            <span><i class="fa-solid fa-computer-mouse text-red-400 mr-1"></i> انقر بزر الماوس الأيسر للإطلاق</span>
+            <span><i class="fa-solid fa-keyboard text-emerald-400 mr-1"></i> مفاتيح الأسهم/WASD كخيار حركة بديل</span>
+        </div>
+    </div>
+
+    <!-- ================= SCREEN 3: GAME OVER / WIN SCREEN ================= -->
+    <div id="game-over-screen" class="absolute inset-0 z-50 flex flex-col items-center justify-center p-4 bg-slate-950/95 hidden">
+        <div class="max-w-md w-full bg-slate-900 border border-slate-800 rounded-3xl p-8 text-center shadow-2xl">
+            <div class="w-24 h-24 mx-auto mb-6 flex items-center justify-center rounded-full bg-slate-950 border-4 border-slate-800" id="game-over-avatar-container">
+                <span id="game-over-flag-emoji" class="text-6xl">🇪🇬</span>
+            </div>
+            
+            <h2 id="game-over-title" class="text-3xl font-black mb-2 text-red-500">تمت هزيمة علمك!</h2>
+            <p id="game-over-desc" class="text-slate-400 text-sm mb-6">لقد خضت معركة بطولية من أجل سيادة علمك ولكن سقطت في الترتيب.</p>
+
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="bg-slate-950/60 p-4 rounded-2xl border border-slate-800/60">
+                    <span class="text-xs text-slate-400 block mb-1">الترتيب النهائي</span>
+                    <strong id="final-rank" class="text-2xl text-yellow-400 font-black">#15</strong>
+                </div>
+                <div class="bg-slate-950/60 p-4 rounded-2xl border border-slate-800/60">
+                    <span class="text-xs text-slate-400 block mb-1">النقاط المحققة</span>
+                    <strong id="final-score" class="text-2xl text-blue-400 font-black">2,450</strong>
+                </div>
+                <div class="bg-slate-950/60 p-4 rounded-2xl border border-slate-800/60">
+                    <span class="text-xs text-slate-400 block mb-1">الأعلام التي هزمتها</span>
+                    <strong id="final-kills" class="text-2xl text-emerald-400 font-black">4</strong>
+                </div>
+                <div class="bg-slate-950/60 p-4 rounded-2xl border border-slate-800/60">
+                    <span class="text-xs text-slate-400 block mb-1">الحجم الأقصى</span>
+                    <strong id="final-size" class="text-2xl text-purple-400 font-black">1.8x</strong>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-3">
+                <button id="retry-btn" class="w-full bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-bold py-4 rounded-2xl transition-all shadow-xl shadow-indigo-500/20">
+                    المحاولة مجدداً <i class="fa-solid fa-arrows-rotate mr-2"></i>
+                </button>
+                <button id="go-to-select-btn" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-3 rounded-2xl transition-all">
+                    تغيير علم الدولة <i class="fa-solid fa-flag mr-2"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= CANVAS BACKGROUND ================= -->
+    <canvas id="gameCanvas" class="w-full h-full bg-[#050b18]"></canvas>
+
+    <script>
+        // Custom Audio Synthesizer to make realistic SFX without external dependencies
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+            }
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            }
+            playShoot() {
+                this.init();
+                if (!this.ctx) return;
+                let osc = this.ctx.createOscillator();
+                let gain = this.ctx.createGain();
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(440, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(110, this.ctx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.15);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.15);
+            }
+            playHit() {
+                this.init();
+                if (!this.ctx) return;
+                let osc = this.ctx.createOscillator();
+                let gain = this.ctx.createGain();
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, this.ctx.currentTime);
+                osc.frequency.linearRampToValueAtTime(40, this.ctx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.3, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.1);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.1);
+            }
+            playPowerup() {
+                this.init();
+                if (!this.ctx) return;
+                let osc = this.ctx.createOscillator();
+                let gain = this.ctx.createGain();
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(330, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(880, this.ctx.currentTime + 0.25);
+                gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.25);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.25);
+            }
+            playElimination() {
+                this.init();
+                if (!this.ctx) return;
+                let osc1 = this.ctx.createOscillator();
+                let osc2 = this.ctx.createOscillator();
+                let gain = this.ctx.createGain();
+                osc1.connect(gain);
+                osc2.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc1.type = 'sawtooth';
+                osc2.type = 'sine';
+                osc1.frequency.setValueAtTime(180, this.ctx.currentTime);
+                osc1.frequency.linearRampToValueAtTime(30, this.ctx.currentTime + 0.5);
+                osc2.frequency.setValueAtTime(90, this.ctx.currentTime);
+                osc2.frequency.linearRampToValueAtTime(10, this.ctx.currentTime + 0.5);
+                gain.gain.setValueAtTime(0.4, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.5);
+                osc1.start();
+                osc2.start();
+                osc1.stop(this.ctx.currentTime + 0.5);
+                osc2.stop(this.ctx.currentTime + 0.5);
+            }
+        }
+        const sfx = new SoundEngine();
+    </script>
+
+    <script>
+        // List of flags and their names in Arabic, split into Arab world and foreign nations
+        const COUNTRIES_DATABASE = [
+            // ARAB NATIONS
+            { code: 'EG', name: 'مصر', flag: '🇪🇬', region: 'arab' },
+            { code: 'SA', name: 'السعودية', flag: '🇸🇦', region: 'arab' },
+            { code: 'AE', name: 'الإمارات', flag: '🇦🇪', region: 'arab' },
+            { code: 'MA', name: 'المغرب', flag: '🇲🇦', region: 'arab' },
+            { code: 'DZ', name: 'الجزائر', flag: '🇩🇿', region: 'arab' },
+            { code: 'TN', name: 'تونس', flag: '🇹🇳', region: 'arab' },
+            { code: 'IQ', name: 'العراق', flag: '🇮🇶', region: 'arab' },
+            { code: 'JO', name: 'الأردن', flag: '🇯🇴', region: 'arab' },
+            { code: 'KW', name: 'الكويت', flag: '🇰🇼', region: 'arab' },
+            { code: 'PS', name: 'فلسطين', flag: '🇵🇸', region: 'arab' },
+            { code: 'QA', name: 'قطر', flag: '🇶🇦', region: 'arab' },
+            { code: 'OM', name: 'عمان', flag: '🇴🇲', region: 'arab' },
+            { code: 'LB', name: 'لبنان', flag: '🇱🇧', region: 'arab' },
+            { code: 'SY', name: 'سوريا', flag: '🇸🇾', region: 'arab' },
+            { code: 'YE', name: 'اليمن', flag: '🇾🇪', region: 'arab' },
+            { code: 'SD', name: 'السودان', flag: '🇸🇩', region: 'arab' },
+            { code: 'LY', name: 'ليبيا', flag: '🇱🇾', region: 'arab' },
+            { code: 'BH', name: 'البحرين', flag: '🇧🇭', region: 'arab' },
+            { code: 'SO', name: 'الصومال', flag: '🇸🇴', region: 'arab' },
+            { code: 'MR', name: 'موريتانيا', flag: '🇲🇷', region: 'arab' },
+            
+            // WORLD NATIONS
+            { code: 'US', name: 'أمريكا', flag: '🇺🇸', region: 'world' },
+            { code: 'GB', name: 'بريطانيا', flag: '🇬🇧', region: 'world' },
+            { code: 'JP', name: 'اليابان', flag: '🇯🇵', region: 'world' },
+            { code: 'CN', name: 'الصين', flag: '🇨🇳', region: 'world' },
+            { code: 'DE', name: 'ألمانيا', flag: '🇩🇪', region: 'world' },
+            { code: 'FR', name: 'فرنسا', flag: '🇫🇷', region: 'world' },
+            { code: 'BR', name: 'البرازيل', flag: '🇧🇷', region: 'world' },
+            { code: 'AR', name: 'الأرجنتين', flag: '🇦🇷', region: 'world' },
+            { code: 'IT', name: 'إيطاليا', flag: '🇮🇹', region: 'world' },
+            { code: 'ES', name: 'إسبانيا', flag: '🇪🇸', region: 'world' },
+            { code: 'PT', name: 'البرتغال', flag: '🇵🇹', region: 'world' },
+            { code: 'RU', name: 'روسيا', flag: '🇷🇺', region: 'world' },
+            { code: 'CA', name: 'كندا', flag: '🇨🇦', region: 'world' },
+            { code: 'MX', name: 'المكسيك', flag: '🇲🇽', region: 'world' },
+            { code: 'IN', name: 'الهند', flag: '🇮🇳', region: 'world' },
+            { code: 'TR', name: 'تركيا', flag: '🇹🇷', region: 'world' },
+            { code: 'KR', name: 'كوريا الجنوبية', flag: '🇰🇷', region: 'world' },
+            { code: 'ID', name: 'إندونيسيا', flag: '🇮🇩', region: 'world' },
+            { code: 'AU', name: 'أستراليا', flag: '🇦🇺', region: 'world' },
+            { code: 'NL', name: 'هولندا', flag: '🇳🇱', region: 'world' },
+            { code: 'SE', name: 'السويد', flag: '🇸🇪', region: 'world' },
+            { code: 'CH', name: 'سويسرا', flag: '🇨🇭', region: 'world' },
+            { code: 'ZA', name: 'جنوب أفريقيا', flag: '🇿🇦', region: 'world' },
+            { code: 'NG', name: 'نيجيريا', flag: '🇳🇬', region: 'world' },
+            { code: 'SN', name: 'السنغال', flag: '🇸🇳', region: 'world' },
+            { code: 'HR', name: 'كرواتيا', flag: '🇭🇷', region: 'world' },
+            { code: 'BE', name: 'بلجيكا', flag: '🇧🇪', region: 'world' },
+            { code: 'UY', name: 'الأوروغواي', flag: '🇺🇾', region: 'world' },
+            { code: 'CO', name: 'كولومبيا', flag: '🇨🇴', region: 'world' },
+            { code: 'GR', name: 'اليونان', flag: '🇬🇷', region: 'world' }
+        ];
+
+        let selectedFlag = COUNTRIES_DATABASE[0]; // Egypt as default
+    </script>
+
+    <script>
+        const flagsGrid = document.getElementById('flags-grid');
+        const searchInput = document.getElementById('search-input');
+        const regionFilters = document.getElementById('region-filters');
+        const previewEmoji = document.getElementById('preview-emoji');
+        const previewName = document.getElementById('preview-name');
+        const startBtn = document.getElementById('start-btn');
+        const selectionScreen = document.getElementById('selection-screen');
+        const gameUI = document.getElementById('game-ui');
+        const gameOverScreen = document.getElementById('game-over-screen');
+
+        let activeRegionFilter = 'all';
+
+        // Display countries in the selection list
+        function renderFlags() {
+            flagsGrid.innerHTML = '';
+            const searchVal = searchInput.value.toLowerCase().trim();
+
+            const filtered = COUNTRIES_DATABASE.filter(country => {
+                const matchesSearch = country.name.includes(searchVal) || country.code.toLowerCase().includes(searchVal);
+                const matchesRegion = activeRegionFilter === 'all' || country.region === activeRegionFilter;
+                return matchesSearch && matchesRegion;
+            });
+
+            filtered.forEach(country => {
+                const isSelected = selectedFlag.code === country.code;
+                const card = document.createElement('div');
+                card.className = `flex items-center gap-3 p-3 rounded-xl cursor-pointer border transition-all ${
+                    isSelected 
+                        ? 'bg-blue-600/20 border-blue-500 shadow-md shadow-blue-500/10' 
+                        : 'bg-slate-900/60 border-slate-800/80 hover:bg-slate-800 hover:border-slate-700'
+                }`;
+                card.innerHTML = `
+                    <span class="text-3xl">${country.flag}</span>
+                    <span class="font-bold text-xs truncate">${country.name}</span>
+                `;
+                card.addEventListener('click', () => {
+                    selectedFlag = country;
+                    previewEmoji.textContent = country.flag;
+                    previewName.textContent = country.name;
+                    sfx.playHit();
+                    renderFlags();
+                });
+                flagsGrid.appendChild(card);
+            });
+        }
+
+        // Region filters logic
+        regionFilters.addEventListener('click', (e) => {
+            const btn = e.target.closest('button');
+            if (!btn) return;
+            
+            regionFilters.querySelectorAll('button').forEach(b => {
+                b.className = "filter-btn px-4 py-2 rounded-xl text-xs font-bold transition-all bg-slate-800 text-slate-300 hover:bg-slate-700";
+            });
+            btn.className = "filter-btn active px-4 py-2 rounded-xl text-xs font-bold transition-all bg-blue-600 text-white shadow-lg shadow-blue-500/20";
+            
+            activeRegionFilter = btn.dataset.region;
+            renderFlags();
+        });
+
+        // Search bar typing logic
+        searchInput.addEventListener('input', renderFlags);
+
+        // Run selection initial list render
+        renderFlags();
+    </script>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Adjust canvas dimension properly on resizing
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Game State Variables
+        const WORLD_SIZE = 4000; // Map Arena sizes
+        let player = null;
+        let flagsInGame = [];
+        let bullets = [];
+        let particles = [];
+        let powerups = [];
+        let gameLoopId = null;
+        let isGameRunning = false;
+        let originalFlagCount = 0;
+
+        // Joystick controls variables
+        let joystick = {
+            active: false,
+            startX: 0,
+            startY: 0,
+            curX: 0,
+            curY: 0,
+            moveX: 0,
+            moveY: 0,
+            maxDist: 50
+        };
+
+        // Desktop keyboard/mouse inputs
+        let keys = {};
+        let mouse = { x: canvas.width / 2, y: canvas.height / 2, down: false };
+
+        window.addEventListener('keydown', (e) => keys[e.key.toLowerCase()] = true);
+        window.addEventListener('keyup', (e) => keys[e.key.toLowerCase()] = false);
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+        window.addEventListener('mousedown', (e) => {
+            if (isGameRunning && e.button === 0) {
+                mouse.down = true;
+                playerShoot();
+            }
+        });
+        window.addEventListener('mouseup', (e) => {
+            if (e.button === 0) mouse.down = false;
+        });
+
+        // Touch Joystick events (Mobile responsive)
+        const joystickZone = document.getElementById('joystick-zone');
+        const joystickKnob = document.getElementById('joystick-knob');
+
+        joystickZone.addEventListener('touchstart', (e) => {
+            joystick.active = true;
+            const touch = e.touches[0];
+            const rect = joystickZone.getBoundingClientRect();
+            joystick.startX = rect.left + rect.width / 2;
+            joystick.startY = rect.top + rect.height / 2;
+            handleJoystickMove(touch.clientX, touch.clientY);
+        });
+
+        joystickZone.addEventListener('touchmove', (e) => {
+            if (!joystick.active) return;
+            const touch = e.touches[0];
+            handleJoystickMove(touch.clientX, touch.clientY);
+        });
+
+        function handleJoystickMove(clientX, clientY) {
+            let dx = clientX - joystick.startX;
+            let dy = clientY - joystick.startY;
+            let dist = Math.sqrt(dx * dx + dy * dy);
+
+            if (dist > joystick.maxDist) {
+                dx = (dx / dist) * joystick.maxDist;
+                dy = (dy / dist) * joystick.maxDist;
+                dist = joystick.maxDist;
+            }
+
+            joystick.moveX = dx / joystick.maxDist;
+            joystick.moveY = dy / joystick.maxDist;
+
+            joystickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+        }
+
+        function resetJoystick() {
+            joystick.active = false;
+            joystick.moveX = 0;
+            joystick.moveY = 0;
+            joystickKnob.style.transform = 'translate(0px, 0px)';
+        }
+
+        joystickZone.addEventListener('touchend', resetJoystick);
+        joystickZone.addEventListener('touchcancel', resetJoystick);
+
+        // Mobile Shoot Button
+        document.getElementById('mobile-shoot-btn').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            playerShoot();
+        });
+    </script>
+
+    <script>
+        // Bullet Class
+        class Bullet {
+            constructor(x, y, angle, speed, isPlayer, damage, color, flagChar) {
+                this.x = x;
+                this.y = y;
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                this.radius = 8;
+                this.isPlayer = isPlayer;
+                this.damage = damage;
+                this.color = color;
+                this.flagChar = flagChar; // Shoots tiny emojis as bullets
+                this.life = 100; // frames to live
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.life--;
+            }
+            draw(ctx, camX, camY) {
+                const screenX = this.x - camX;
+                const screenY = this.y - camY;
+
+                ctx.save();
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = this.color;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(screenX, screenY, this.radius, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Overlay country symbol representing projectile origins
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '10px Cairo';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('★', screenX, screenY);
+                ctx.restore();
+            }
+        }
+
+        // Particle Class (For damage & explosion visual impact)
+        class Particle {
+            constructor(x, y, color, speed, size) {
+                this.x = x;
+                this.y = y;
+                const angle = Math.random() * Math.PI * 2;
+                this.vx = Math.cos(angle) * speed * (Math.random() + 0.5);
+                this.vy = Math.sin(angle) * speed * (Math.random() + 0.5);
+                this.color = color;
+                this.radius = size * (Math.random() * 0.6 + 0.4);
+                this.alpha = 1.0;
+                this.decay = Math.random() * 0.02 + 0.01;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vx *= 0.98;
+                this.vy *= 0.98;
+                this.alpha -= this.decay;
+            }
+            draw(ctx, camX, camY) {
+                const screenX = this.x - camX;
+                const screenY = this.y - camY;
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.shadowBlur = 5;
+                ctx.shadowColor = this.color;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(screenX, screenY, this.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        // PowerUp Class
+        class PowerUp {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.radius = 22;
+                this.type = ['heal', 'shield', 'speed', 'triple'][Math.floor(Math.random() * 4)];
+                this.pulse = 0;
+            }
+            update() {
+                this.pulse += 0.05;
+            }
+            draw(ctx, camX, camY) {
+                const screenX = this.x - camX;
+                const screenY = this.y - camY;
+                
+                let icon = '🎁';
+                let glowColor = '#3b82f6';
+                if (this.type === 'heal') { icon = '❤️'; glowColor = '#ef4444'; }
+                else if (this.type === 'shield') { icon = '🛡️'; glowColor = '#f59e0b'; }
+                else if (this.type === 'speed') { icon = '⚡'; glowColor = '#eab308'; }
+                else if (this.type === 'triple') { icon = '🔥'; glowColor = '#a855f7'; }
+
+                const pulseRad = this.radius + Math.sin(this.pulse) * 4;
+
+                ctx.save();
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = glowColor;
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.strokeStyle = glowColor;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(screenX, screenY, pulseRad, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.font = '22px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(icon, screenX, screenY);
+                ctx.restore();
+            }
+        }
+
+        // Core Flag Character (Used for both Player and Bots)
+        class FlagChar {
+            constructor(x, y, country, isPlayer = false) {
+                this.x = x;
+                this.y = y;
+                this.country = country;
+                this.isPlayer = isPlayer;
+
+                this.score = 0;
+                this.kills = 0;
+                this.baseRadius = 35;
+                this.scale = 1.0;
+                this.radius = this.baseRadius * this.scale;
+
+                this.health = 100;
+                this.maxHealth = 100;
+                this.speed = isPlayer ? 5.5 : 3.5 + Math.random() * 1.5;
+                this.angle = Math.random() * Math.PI * 2;
+                
+                // Combat properties
+                this.cooldown = 0;
+                this.shootCooldown = 25; // frames
+                
+                // Bots Specific AI Behaviors
+                this.aiTarget = null;
+                this.aiState = 'wander'; // wander, attack, flee, chase_powerup
+                this.aiDecisionTimer = 0;
+
+                // Powerup Timers
+                this.shieldTimer = 0;
+                this.speedTimer = 0;
+                this.tripleTimer = 0;
+            }
+
+            update() {
+                // Decay Buff Timers
+                if (this.shieldTimer > 0) this.shieldTimer--;
+                if (this.speedTimer > 0) this.speedTimer--;
+                if (this.tripleTimer > 0) this.tripleTimer--;
+
+                // Update radius base on current score size
+                this.scale = 1.0 + Math.min(this.score / 5000, 1.5);
+                this.radius = this.baseRadius * this.scale;
+
+                // Limit max scale
+                if (this.radius > 90) this.radius = 90;
+
+                // Handle cooldown
+                if (this.cooldown > 0) this.cooldown--;
+
+                // Movement Execution
+                let activeSpeed = this.speed;
+                if (this.speedTimer > 0) activeSpeed *= 1.5;
+
+                if (this.isPlayer) {
+                    this.handlePlayerMovement(activeSpeed);
+                } else {
+                    this.handleAIMovement(activeSpeed);
+                }
+
+                // Keep inside world boundary
+                this.x = Math.max(this.radius, Math.min(WORLD_SIZE - this.radius, this.x));
+                this.y = Math.max(this.radius, Math.min(WORLD_SIZE - this.radius, this.y));
+            }
+
+            handlePlayerMovement(activeSpeed) {
+                let dx = 0;
+                let dy = 0;
+
+                // Priority 1: Virtual Joystick inputs
+                if (joystick.active) {
+                    dx = joystick.moveX * activeSpeed;
+                    dy = joystick.moveY * activeSpeed;
+                } else {
+                    // Priority 2: Keyboard Movements
+                    if (keys['w'] || keys['arrowup']) dy = -activeSpeed;
+                    if (keys['s'] || keys['arrowdown']) dy = activeSpeed;
+                    if (keys['a'] || keys['arrowleft']) dx = -activeSpeed;
+                    if (keys['d'] || keys['arrowright']) dx = activeSpeed;
+                }
+
+                this.x += dx;
+                this.y += dy;
+
+                // Face the pointing angle
+                if (dx !== 0 || dy !== 0) {
+                    this.angle = Math.atan2(dy, dx);
+                }
+            }
+
+            handleAIMovement(activeSpeed) {
+                this.aiDecisionTimer--;
+                
+                // Recalculate AI Goals every 30 frames to avoid high performance impact
+                if (this.aiDecisionTimer <= 0) {
+                    this.aiDecisionTimer = 30 + Math.floor(Math.random() * 30);
+                    this.makeAIDecisions();
+                }
+
+                // Move Bots base on their active AI state
+                if (this.aiTarget) {
+                    let targetAngle = Math.atan2(this.aiTarget.y - this.y, this.aiTarget.x - this.x);
+                    
+                    if (this.aiState === 'flee') {
+                        // Move in opposite direction
+                        this.angle = targetAngle + Math.PI;
+                    } else {
+                        this.angle = targetAngle;
+                    }
+                    
+                    // Bots firing logic
+                    if ((this.aiState === 'attack' || this.aiState === 'wander') && Math.random() < 0.2) {
+                        this.shoot();
+                    }
+                }
+
+                // Apply velocity
+                this.x += Math.cos(this.angle) * activeSpeed;
+                this.y += Math.sin(this.angle) * activeSpeed;
+
+                // Bounce off border logic for bots
+                if (this.x < 100 || this.x > WORLD_SIZE - 100 || this.y < 100 || this.y > WORLD_SIZE - 100) {
+                    this.angle = Math.atan2(WORLD_SIZE/2 - this.y, WORLD_SIZE/2 - this.x) + (Math.random() - 0.5);
+                }
+            }
+
+            makeAIDecisions() {
+                // Find nearest entity
+                let nearestEntity = null;
+                let minDist = 999999;
+                let nearestPowerup = null;
+                let minPowerupDist = 999999;
+
+                // Check other flags in gameplay
+                flagsInGame.forEach(other => {
+                    if (other === this) return;
+                    let dist = getDistance(this.x, this.y, other.x, other.y);
+                    if (dist < minDist) {
+                        minDist = dist;
+                        nearestEntity = other;
+                    }
+                });
+
+                // Check powerups on map
+                powerups.forEach(pop => {
+                    let dist = getDistance(this.x, this.y, pop.x, pop.y);
+                    if (dist < minPowerupDist) {
+                        minPowerupDist = dist;
+                        nearestPowerup = pop;
+                    }
+                });
+
+                // State determination tree
+                if (nearestEntity && minDist < 350) {
+                    if (this.health < 35 && nearestEntity.health > 40 && nearestEntity.radius >= this.radius) {
+                        this.aiState = 'flee';
+                        this.aiTarget = nearestEntity;
+                    } else {
+                        this.aiState = 'attack';
+                        this.aiTarget = nearestEntity;
+                    }
+                } else if (nearestPowerup && minPowerupDist < 450) {
+                    this.aiState = 'chase_powerup';
+                    this.aiTarget = nearestPowerup;
+                } else {
+                    this.aiState = 'wander';
+                    if (Math.random() < 0.3 || !this.aiTarget) {
+                        this.angle += (Math.random() - 0.5) * 2;
+                        this.aiTarget = {
+                            x: this.x + Math.cos(this.angle) * 300,
+                            y: this.y + Math.sin(this.angle) * 300
+                        };
+                    }
+                }
+            }
+
+            shoot() {
+                if (this.cooldown > 0) return;
+                
+                this.cooldown = this.shootCooldown;
+                const shootPower = 8;
+                const bulletDmg = 15 * this.scale;
+                
+                const themeColor = this.isPlayer ? '#3b82f6' : '#ef4444';
+
+                if (this.tripleTimer > 0) {
+                    // Triple Shoot style
+                    const angles = [this.angle - 0.25, this.angle, this.angle + 0.25];
+                    angles.forEach(ang => {
+                        bullets.push(new Bullet(
+                            this.x + Math.cos(ang) * this.radius,
+                            this.y + Math.sin(ang) * this.radius,
+                            ang,
+                            shootPower,
+                            this.isPlayer,
+                            bulletDmg * 0.8,
+                            themeColor,
+                            this.country.flag
+                        ));
+                    });
+                } else {
+                    // Single standard projectile
+                    bullets.push(new Bullet(
+                        this.x + Math.cos(this.angle) * this.radius,
+                        this.y + Math.sin(this.angle) * this.radius,
+                        this.angle,
+                        shootPower,
+                        this.isPlayer,
+                        bulletDmg,
+                        themeColor,
+                        this.country.flag
+                    ));
+                }
+
+                if (this.isPlayer) {
+                    sfx.playShoot();
+                }
+            }
+
+            takeDamage(dmg) {
+                if (this.shieldTimer > 0) {
+                    // Absorbed by dynamic force shield
+                    spawnParticles(this.x, this.y, '#f59e0b', 3, 5);
+                    return false; 
+                }
+
+                this.health -= dmg;
+                spawnParticles(this.x, this.y, '#ef4444', 5, 4);
+                
+                if (this.isPlayer) {
+                    sfx.playHit();
+                    // Screen shake effect can be simulated on UI
+                }
+
+                if (this.health <= 0) {
+                    this.health = 0;
+                    return true; // Flag got eliminated
+                }
+                return false;
+            }
+
+            draw(ctx, camX, camY) {
+                const screenX = this.x - camX;
+                const screenY = this.y - camY;
+
+                ctx.save();
+                
+                // 1. Draw Active Power-up Visual Shields/Glows
+                if (this.shieldTimer > 0) {
+                    ctx.save();
+                    ctx.strokeStyle = '#f59e0b';
+                    ctx.shadowBlur = 18;
+                    ctx.shadowColor = '#f59e0b';
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.arc(screenX, screenY, this.radius + 10, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                if (this.speedTimer > 0) {
+                    // Draw trail behind
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(234, 179, 8, 0.4)';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(screenX - Math.cos(this.angle)*15, screenY - Math.sin(this.angle)*15, this.radius, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // 2. Draw Main Circle Flag Container
+                ctx.shadowBlur = this.isPlayer ? 20 : 10;
+                ctx.shadowColor = this.isPlayer ? '#3b82f6' : '#1e293b';
+
+                // Render dynamic background circle
+                ctx.fillStyle = '#1e293b';
+                ctx.strokeStyle = this.isPlayer ? '#3b82f6' : '#475569';
+                ctx.lineWidth = this.isPlayer ? 4 : 2;
+                ctx.beginPath();
+                ctx.arc(screenX, screenY, this.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // 3. Render Large Country Flag Emoji in the Center
+                ctx.font = `${this.radius * 1.3}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                // Adjust flag rendering position slightly
+                ctx.fillText(this.country.flag, screenX, screenY);
+
+                // 4. Draw Health Bar Floating Above head
+                const barWidth = this.radius * 1.5;
+                const barHeight = 6;
+                const barX = screenX - barWidth / 2;
+                const barY = screenY - this.radius - 16;
+
+                // Bar Background
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.6)';
+                ctx.fillRect(barX, barY, barWidth, barHeight);
+
+                // Health filled value
+                const hpPct = this.health / this.maxHealth;
+                ctx.fillStyle = hpPct > 0.5 ? '#10b981' : (hpPct > 0.25 ? '#f59e0b' : '#ef4444');
+                ctx.fillRect(barX, barY, barWidth * hpPct, barHeight);
+
+                // 5. Draw Country Name and Score Label below
+                ctx.shadowBlur = 0;
+                ctx.font = `bold ${Math.max(10, this.radius * 0.35)}px Cairo`;
+                ctx.fillStyle = this.isPlayer ? '#60a5fa' : '#e2e8f0';
+                ctx.textAlign = 'center';
+                ctx.fillText(this.country.name, screenX, screenY + this.radius + 15);
+
+                ctx.restore();
+            }
+        }
+    </script>
+
+    <script>
+        // Calculate Distance helper
+        function getDistance(x1, y1, x2, y2) {
+            let dx = x2 - x1;
+            let dy = y2 - y1;
+            return Math.sqrt(dx * dx + dy * dy);
+        }
+
+        // Spawn Burst Particles helper
+        function spawnParticles(x, y, color, count, speed) {
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle(x, y, color, speed, 4 + Math.random() * 4));
+            }
+        }
+
+        // Player fire logic
+        function playerShoot() {
+            if (!isGameRunning || !player) return;
+            
+            // On desktop, aim towards mouse. On mobile joystick direction is used as default aim angle.
+            let aimAngle = player.angle;
+            if (!joystick.active) {
+                // Calculate angle to screen coordinates of pointer
+                const screenPlayerX = player.x - (player.x - canvas.width / 2);
+                const screenPlayerY = player.y - (player.y - canvas.height / 2);
+                aimAngle = Math.atan2(mouse.y - canvas.height / 2, mouse.x - canvas.width / 2);
+            }
+            
+            player.angle = aimAngle;
+            player.shoot();
+        }
+
+        // Setup All Countries Inside Arena
+        function populateArena() {
+            flagsInGame = [];
+            bullets = [];
+            particles = [];
+            powerups = [];
+
+            // 1. Add Player selected country
+            const centerMargin = 500;
+            player = new FlagChar(
+                WORLD_SIZE / 2,
+                WORLD_SIZE / 2,
+                selectedFlag,
+                true
+            );
+            flagsInGame.push(player);
+
+            // 2. Add other nations as AI bots scattered around map
+            COUNTRIES_DATABASE.forEach(country => {
+                if (country.code === selectedFlag.code) return; // Skip selected player
+
+                // Random placement away from center player
+                let px, py;
+                do {
+                    px = Math.random() * (WORLD_SIZE - 200) + 100;
+                    py = Math.random() * (WORLD_SIZE - 200) + 100;
+                } while (getDistance(px, py, player.x, player.y) < centerMargin);
+
+                const bot = new FlagChar(px, py, country, false);
+                flagsInGame.push(bot);
+            });
+
+            originalFlagCount = flagsInGame.length;
+
+            // 3. Initial spawn of some Powerups
+            for (let i = 0; i < 20; i++) {
+                spawnRandomPowerup();
+            }
+        }
+
+        function spawnRandomPowerup() {
+            const px = Math.random() * (WORLD_SIZE - 200) + 100;
+            const py = Math.random() * (WORLD_SIZE - 200) + 100;
+            powerups.push(new PowerUp(px, py));
+        }
+    </script>
+
+    <script>
+        // Central collision handling, physics updates & canvas rendering loop
+        function updateGame() {
+            if (!isGameRunning) return;
+
+            // 1. Update Player & Bot flags
+            flagsInGame.forEach(flag => flag.update());
+
+            // 2. Update Bullets & filter active ones
+            bullets.forEach(b => b.update());
+            bullets = bullets.filter(b => b.life > 0 && b.x > 0 && b.x < WORLD_SIZE && b.y > 0 && b.y < WORLD_SIZE);
+
+            // 3. Update Particles
+            particles.forEach(p => p.update());
+            particles = particles.filter(p => p.alpha > 0);
+
+            // 4. Update Powerups
+            powerups.forEach(pop => pop.update());
+
+            // 5. Check bullet hits on flags
+            for (let bIdx = bullets.length - 1; bIdx >= 0; bIdx--) {
+                const b = bullets[bIdx];
+                let hitRegistered = false;
+
+                for (let fIdx = flagsInGame.length - 1; fIdx >= 0; fIdx--) {
+                    const f = flagsInGame[fIdx];
+                    
+                    // Prevent shooting yourself
+                    if (b.isPlayer && f.isPlayer) continue;
+                    // Bots don't hurt themselves, but they hurt other bots and players
+                    if (!b.isPlayer && !f.isPlayer && flagsInGame.indexOf(f) === flagsInGame.indexOf(b)) continue; 
+
+                    const dist = getDistance(b.x, b.y, f.x, f.y);
+                    if (dist < f.radius + b.radius) {
+                        // Deliver Damage
+                        const wasKilled = f.takeDamage(b.damage);
+                        hitRegistered = true;
+
+                        // Give score to attacker if killed
+                        if (wasKilled) {
+                            sfx.playElimination();
+                            spawnParticles(f.x, f.y, '#eab308', 30, 8); // Huge explosion
+                            
+                            // Attribute points & grow the shooter
+                            if (b.isPlayer) {
+                                player.score += 1000;
+                                player.kills++;
+                                player.health = Math.min(player.maxHealth, player.health + 30); // Life steal heal reward
+                            } else {
+                                // Give AI bot some points
+                                const botAttacker = flagsInGame.find(bot => bot.isPlayer === false && bot.country.flag === b.flagChar);
+                                if (botAttacker) {
+                                    botAttacker.score += 1000;
+                                    botAttacker.kills++;
+                                    botAttacker.health = Math.min(botAttacker.maxHealth, botAttacker.health + 20);
+                                }
+                            }
+                            // Delete the dead flag entity
+                            flagsInGame.splice(fIdx, 1);
+                        }
+
+                        break; // exit inner loop for hit bullet
+                    }
+                }
+
+                if (hitRegistered) {
+                    bullets.splice(bIdx, 1);
+                }
+            }
+
+            // 6. Check powerups collection
+            for (let pIdx = powerups.length - 1; pIdx >= 0; pIdx--) {
+                const pop = powerups[pIdx];
+                for (let fIdx = 0; fIdx < flagsInGame.length; fIdx++) {
+                    const f = flagsInGame[fIdx];
+                    const dist = getDistance(pop.x, pop.y, f.x, f.y);
+                    if (dist < f.radius + pop.radius) {
+                        // Apply Buff based on type
+                        if (pop.type === 'heal') {
+                            f.health = Math.min(f.maxHealth, f.health + 40);
+                        } else if (pop.type === 'shield') {
+                            f.shieldTimer = 300; // 5 seconds
+                        } else if (pop.type === 'speed') {
+                            f.speedTimer = 240; // 4 seconds
+                        } else if (pop.type === 'triple') {
+                            f.tripleTimer = 360; // 6 seconds
+                        }
+
+                        if (f.isPlayer) {
+                            sfx.playPowerup();
+                        }
+
+                        // Remove collected powerup & spawn another elsewhere
+                        powerups.splice(pIdx, 1);
+                        spawnRandomPowerup();
+                        break;
+                    }
+                }
+            }
+
+            // 7. Dynamic Power-up continuous spawning
+            if (powerups.length < 15) {
+                spawnRandomPowerup();
+            }
+
+            // 8. Dynamic Bot-to-Bot collateral combat (Bump or direct touch attack)
+            for (let i = 0; i < flagsInGame.length; i++) {
+                for (let j = i + 1; j < flagsInGame.length; j++) {
+                    const f1 = flagsInGame[i];
+                    const f2 = flagsInGame[j];
+                    const dist = getDistance(f1.x, f1.y, f2.x, f2.y);
+                    
+                    if (dist < f1.radius + f2.radius) {
+                        // Solid body push bounce physics
+                        const angle = Math.atan2(f2.y - f1.y, f2.x - f1.x);
+                        const pushForce = 1.5;
+                        f1.x -= Math.cos(angle) * pushForce;
+                        f1.y -= Math.sin(angle) * pushForce;
+                        f2.x += Math.cos(angle) * pushForce;
+                        f2.y += Math.sin(angle) * pushForce;
+
+                        // If one flag is significantly larger, damage the smaller one!
+                        if (f1.radius > f2.radius * 1.3) {
+                            f2.takeDamage(0.2);
+                        } else if (f2.radius > f1.radius * 1.3) {
+                            f1.takeDamage(0.2);
+                        }
+                    }
+                }
+            }
+
+            // Check End Conditions (Defeat or Victory)
+            const isPlayerAlive = flagsInGame.includes(player);
+            if (!isPlayerAlive) {
+                endGame(false);
+                return;
+            } else if (flagsInGame.length === 1 && flagsInGame[0].isPlayer) {
+                endGame(true);
+                return;
+            }
+
+            // Render Arena Frame
+            drawGame();
+
+            // Loop back
+            gameLoopId = requestAnimationFrame(updateGame);
+        }
+    </script>
+
+    <script>
+        function drawGame() {
+            // Camera Centered on Player flag position
+            const camX = player.x - canvas.width / 2;
+            const camY = player.y - canvas.height / 2;
+
+            // Clear Scene
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 1. Draw Grid Lines representing battle territory space
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1;
+            const gridSize = 100;
+            
+            // Draw grid in camera boundaries
+            const startX = Math.floor(camX / gridSize) * gridSize;
+            const endX = startX + canvas.width + gridSize;
+            const startY = Math.floor(camY / gridSize) * gridSize;
+            const endY = startY + canvas.height + gridSize;
+
+            for (let x = startX; x < endX; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x - camX, 0);
+                ctx.lineTo(x - camX, canvas.height);
+                ctx.stroke();
+            }
+            for (let y = startY; y < endY; y += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y - camY);
+                ctx.lineTo(canvas.width, y - camY);
+                ctx.stroke();
+            }
+
+            // 2. Draw Arena Limits Border Wall
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 8;
+            ctx.strokeRect(-camX, -camY, WORLD_SIZE, WORLD_SIZE);
+            
+            // Draw Warning stripes on limits
+            ctx.strokeStyle = 'rgba(239, 68, 68, 0.2)';
+            ctx.lineWidth = 40;
+            ctx.strokeRect(-camX - 20, -camY - 20, WORLD_SIZE + 40, WORLD_SIZE + 40);
+
+            // 3. Draw All Entities in Correct Layers (Powerups -> Bullets -> Flags -> Particles)
+            powerups.forEach(pop => pop.draw(ctx, camX, camY));
+            bullets.forEach(b => b.draw(ctx, camX, camY));
+            flagsInGame.forEach(flag => flag.draw(ctx, camX, camY));
+            particles.forEach(p => p.draw(ctx, camX, camY));
+
+            // 4. Update HUD Overlays UI values
+            updateGameplayUI();
+
+            // 5. Draw Radar / Minimap on Bottom Right Overlay
+            drawMiniMap(camX, camY);
+        }
+
+        // Radar Overlay drawing helper
+        function drawMiniMap() {
+            const mapSize = 140;
+            const margin = 20;
+            const mapX = canvas.width - mapSize - margin;
+            const mapY = canvas.height - mapSize - margin - (window.innerWidth < 768 ? 90 : 0); // shift up on mobile to avoid overlapping controls
+
+            // Background of mini-map
+            ctx.save();
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(mapX + mapSize / 2, mapY + mapSize / 2, mapSize / 2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Inside Border Limit Warning line
+            ctx.strokeStyle = 'rgba(239, 68, 68, 0.4)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(mapX + mapSize / 2, mapY + mapSize / 2, mapSize / 2 - 4, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Map elements coordinates converter
+            const toMiniX = (worldX) => mapX + (worldX / WORLD_SIZE) * mapSize;
+            const toMiniY = (worldY) => mapY + (worldY / WORLD_SIZE) * mapSize;
+
+            // Draw other bot flags as red/orange dots
+            flagsInGame.forEach(flag => {
+                if (flag.isPlayer) return; // draw player last
+                ctx.fillStyle = '#ef4444';
+                ctx.beginPath();
+                ctx.arc(toMiniX(flag.x), toMiniY(flag.y), 3, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Draw Powerups as gold stars on radar
+            powerups.forEach(pop => {
+                ctx.fillStyle = '#eab308';
+                ctx.beginPath();
+                ctx.arc(toMiniX(pop.x), toMiniY(pop.y), 1.5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Draw Player champion as green indicator dot
+            ctx.fillStyle = '#10b981';
+            ctx.shadowBlur = 6;
+            ctx.shadowColor = '#10b981';
+            ctx.beginPath();
+            ctx.arc(toMiniX(player.x), toMiniY(player.y), 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+    </script>
+
+    <script>
+        // Update top hud and dynamic sidebar list
+        function updateGameplayUI() {
+            if (!player) return;
+
+            // Health bar width calculation
+            const hpPct = (player.health / player.maxHealth) * 100;
+            const hpBar = document.getElementById('player-hp-bar');
+            hpBar.style.width = `${hpPct}%`;
+
+            // Adjust colors on extreme low health
+            if (hpPct < 25) {
+                hpBar.className = 'bg-gradient-to-r from-red-600 to-red-500 h-full w-full transition-all duration-150';
+            } else if (hpPct < 55) {
+                hpBar.className = 'bg-gradient-to-r from-amber-500 to-yellow-400 h-full w-full transition-all duration-150';
+            } else {
+                hpBar.className = 'bg-gradient-to-r from-emerald-500 to-green-400 h-full w-full transition-all duration-150';
+            }
+
+            // Stat text
+            document.getElementById('player-hud-size').textContent = `${player.scale.toFixed(1)}x`;
+            document.getElementById('player-hud-score').textContent = player.score.toLocaleString();
+
+            // Weapon dynamic indicators
+            const weaponType = document.getElementById('hud-weapon-type');
+            if (player.tripleTimer > 0) {
+                weaponType.textContent = 'ناري ثلاثي 🔥';
+                weaponType.className = 'text-purple-400 font-bold';
+            } else {
+                weaponType.textContent = 'عادي 🔫';
+                weaponType.className = 'text-blue-400 font-bold';
+            }
+
+            // Shield status indicator
+            const shieldStatus = document.getElementById('hud-shield');
+            if (player.shieldTimer > 0) {
+                shieldStatus.classList.remove('hidden');
+            } else {
+                shieldStatus.classList.add('hidden');
+            }
+
+            // Leaderboard generator
+            // Sort remaining countries by score
+            const sortedCountries = [...flagsInGame].sort((a, b) => b.score - a.score);
+            
+            // Find player rank in total
+            const playerIndex = sortedCountries.findIndex(f => f.isPlayer);
+            const playerRank = playerIndex + 1;
+            document.getElementById('player-rank').textContent = `${playerRank}`;
+            document.getElementById('remaining-flags').textContent = flagsInGame.length;
+
+            // Render top 5
+            const leaderboardList = document.getElementById('leaderboard-list');
+            leaderboardList.innerHTML = '';
+
+            const topN = sortedCountries.slice(0, 5);
+            topN.forEach((country, index) => {
+                const isPlayerItem = country.isPlayer;
+                const row = document.createElement('div');
+                row.className = `flex items-center justify-between py-1 px-2 rounded-lg ${
+                    isPlayerItem ? 'bg-blue-500/10 border border-blue-500/20 text-blue-400' : 'text-slate-300'
+                }`;
+                row.innerHTML = `
+                    <div class="flex items-center gap-1.5 truncate">
+                        <span class="font-bold text-slate-500 min-w-[12px]">${index + 1}.</span>
+                        <span>${country.country.flag}</span>
+                        <span class="truncate max-w-[90px] font-semibold">${country.country.name}</span>
+                    </div>
+                    <span class="font-bold text-slate-400">${country.score.toLocaleString()}</span>
+                `;
+                leaderboardList.appendChild(row);
+            });
+        }
+    </script>
+
+    <script>
+        // Start Game Battle Execution
+        startBtn.addEventListener('click', () => {
+            selectionScreen.classList.add('hidden');
+            gameUI.classList.remove('hidden');
+            gameOverScreen.classList.add('hidden');
+
+            // Setup details in the HUD panel
+            document.getElementById('player-hud-flag').textContent = selectedFlag.flag;
+            document.getElementById('player-hud-name').textContent = selectedFlag.name;
+
+            // Trigger audio synthesiser permission check
+            sfx.playPowerup();
+
+            // Populate all other flags
+            populateArena();
+
+            // Set flags
+            isGameRunning = true;
+            updateGame();
+        });
+
+        // Trigger end screen on death or victory
+        function endGame(isVictory) {
+            isGameRunning = false;
+            cancelAnimationFrame(gameLoopId);
+
+            gameUI.classList.add('hidden');
+            gameOverScreen.classList.remove('hidden');
+
+            // Set results details
+            const avatarContainer = document.getElementById('game-over-avatar-container');
+            const flagEmoji = document.getElementById('game-over-flag-emoji');
+            const title = document.getElementById('game-over-title');
+            const desc = document.getElementById('game-over-desc');
+
+            flagEmoji.textContent = player.country.flag;
+
+            if (isVictory) {
+                title.textContent = "سيادة مطلقة وعالمية! 🎉";
+                title.className = "text-3xl font-black mb-2 text-emerald-400";
+                desc.textContent = `مبارك! لقد استطاع علم ${player.country.name} هزيمة جميع الدول وأصبح القوة العظمى الوحيدة الحاكمة للأرض!`;
+                avatarContainer.className = "w-24 h-24 mx-auto mb-6 flex items-center justify-center rounded-full bg-slate-950 border-4 border-emerald-500 pulse-element";
+            } else {
+                title.textContent = "سقوط العلم البطل!";
+                title.className = "text-3xl font-black mb-2 text-red-500";
+                desc.textContent = `خضت معركة بطولية للدفاع عن راية ${player.country.name}، ولكن تمت هزيمتك من قبل الأعلام المتنافسة.`;
+                avatarContainer.className = "w-24 h-24 mx-auto mb-6 flex items-center justify-center rounded-full bg-slate-950 border-4 border-red-500";
+            }
+
+            // Performance stats
+            const totalRemaining = flagsInGame.length;
+            const finalRankVal = isVictory ? 1 : totalRemaining + 1;
+
+            document.getElementById('final-rank').textContent = `#${finalRankVal}`;
+            document.getElementById('final-score').textContent = player.score.toLocaleString();
+            document.getElementById('final-kills').textContent = player.kills;
+            document.getElementById('final-size').textContent = `${player.scale.toFixed(1)}x`;
+        }
+
+        // Action Buttons from Game Over
+        document.getElementById('retry-btn').addEventListener('click', () => {
+            gameOverScreen.classList.add('hidden');
+            gameUI.classList.remove('hidden');
+            populateArena();
+            isGameRunning = true;
+            updateGame();
+        });
+
+        document.getElementById('go-to-select-btn').addEventListener('click', () => {
+            gameOverScreen.classList.add('hidden');
+            selectionScreen.classList.remove('hidden');
+        });
+    </script>
+
+</body>
+</html>
